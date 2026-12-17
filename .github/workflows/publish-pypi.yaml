@@ -11,6 +11,8 @@ jobs:
     steps:
       - name: Check out repo
         uses: actions/checkout@v6.0.2
+      - name: Check out Eozilla dependencies
+        run: bash .github/scripts/checkout-eozilla.sh
       - name: Set up pixi
         uses: prefix-dev/setup-pixi@v0.9.4
         with:

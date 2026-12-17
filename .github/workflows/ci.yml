@@ -18,6 +18,9 @@ jobs:
       - name: Checkout code
         uses: actions/checkout@v5
 
+      - name: Check out Eozilla dependencies
+        run: bash .github/scripts/checkout-eozilla.sh
+
       - name: Setup pixi
         uses: prefix-dev/setup-pixi@v0.9.6
         with:
@@ -35,8 +38,3 @@ jobs:
         with:
           token: ${{ secrets.CODECOV_TOKEN }}
           slug: eo-tools/eozilla-airflow
-
-      - name: Build docs
-        run: pixi run build-docs
-
-      # Add other pixi tasks here
