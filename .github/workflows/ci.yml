@@ -19,6 +19,8 @@ jobs:
         uses: actions/checkout@v5
 
       - name: Check out Eozilla dependencies
+        env:
+          EOZILLA_BRANCH: ${{ vars.EOZILLA_BRANCH }}
         run: bash .github/scripts/checkout-eozilla.sh
 
       - name: Setup pixi
