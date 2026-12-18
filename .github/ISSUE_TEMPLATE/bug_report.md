@@ -18,7 +18,7 @@ A clear and concise description of what you expected to happen.
 
 **Python Environment**
  - operating system:
- - package version, output of CLI `cuiman --version`:
+ - package version, output of `pip show appligator-airflow wraptile-airflow`:
  - optional: packages and their versions, output of `pip list` or `conda list`: 
 
 **Additional context**
