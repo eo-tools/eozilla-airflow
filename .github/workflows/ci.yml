@@ -36,7 +36,7 @@ jobs:
         run: pixi run coverage-ci
 
       - name: Upload coverage reports
-        uses: codecov/codecov-action@v5
+        uses: codecov/codecov-action@v7
         with:
           token: ${{ secrets.CODECOV_TOKEN }}
           slug: eo-tools/eozilla-airflow
