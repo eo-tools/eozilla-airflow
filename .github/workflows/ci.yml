@@ -1,0 +1,42 @@
+name: CI
+
+on:
+  push:
+    branches:
+      - main
+      - "feature/**"
+  pull_request:
+    branches:
+      - main
+      - "feature/**"
+
+jobs:
+  pixi-ci:
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Checkout code
+        uses: actions/checkout@v7
+
+      - name: Check out Eozilla dependencies
+        env:
+          EOZILLA_BRANCH: ${{ vars.EOZILLA_BRANCH }}
+        run: bash .github/scripts/checkout-eozilla.sh
+
+      - name: Setup pixi
+        uses: prefix-dev/setup-pixi@v0.11.3
+        with:
+          pixi-version: latest
+          cache: false
+
+      - name: Run checks
+        run: pixi run checks
+
+      - name: Run test & coverage
+        run: pixi run coverage-ci
+
+      - name: Upload coverage reports
+        uses: codecov/codecov-action@v5
+        with:
+          token: ${{ secrets.CODECOV_TOKEN }}
+          slug: eo-tools/eozilla-airflow

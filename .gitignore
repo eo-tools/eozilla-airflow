@@ -1,0 +1,11 @@
+__pycache__/
+.pixi/
+.pytest_cache/
+.mypy_cache/
+.ruff_cache/
+.coverage
+.cov-report/
+.idea/
+coverage.xml
+dist/
+site/
