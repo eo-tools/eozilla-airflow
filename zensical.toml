@@ -10,7 +10,9 @@ repo_name = "eo-tools/eozilla-airflow"
 
 nav = [
   { "Get started" = "index.md" },
-  { "Markdown in 5min" = "markdown.md" },
+  { "DAGs and images" = "generators.md" },
+  { "Dockerfiles" = "dockerfile.md" },
+  { "Wraptile service" = "service.md" },
 ]
 
 # extra_css = ["stylesheets/extra.css"]

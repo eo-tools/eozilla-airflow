@@ -11,5 +11,5 @@ fi
 
 mkdir ../eozilla
 git init --quiet ../eozilla
-git -C ../eozilla fetch --depth=1 https://github.com/eo-tools/eozilla.git "$branch_ref"
+git -C ../eozilla fetch --depth=1 https://github.com/eozilla/eozilla.git "$branch_ref"
 git -C ../eozilla checkout --detach FETCH_HEAD

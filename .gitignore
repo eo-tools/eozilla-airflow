@@ -9,3 +9,6 @@ __pycache__/
 coverage.xml
 dist/
 site/
+/image/
+.airflow/
+/generated-dags/

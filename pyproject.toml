@@ -1,8 +1,85 @@
+#  Copyright (c) 2025-2026 by the Eozilla team and contributors
+#  Permissions are hereby granted under the terms of the Apache 2.0 License:
+#  https://opensource.org/license/apache-2-0.
+
 [project]
 name = "eozilla-airflow"
 version = "0.5.0.dev0"
 description = "Airflow-specific extensions for Eozilla"
+readme = "README.md"
+authors = [
+  {name = "forman", email = "forman@users.noreply.github.com"},
+  {name = "TejasMorbagal", email = "TejasMorbagal@users.noreply.github.com"},
+]
+keywords = [
+  "eo",
+  "esa",
+  "data processing",
+  "ogc",
+]
+license = {text = "Apache-2.0"}
+classifiers = [
+  "Development Status :: 5 - Production/Stable",
+  "Intended Audience :: Science/Research",
+  "Intended Audience :: Developers",
+  "License :: OSI Approved :: Apache Software License",
+  "Programming Language :: Python :: 3",
+  "Programming Language :: Python :: 3.11",
+  "Programming Language :: Python :: 3.12",
+  "Programming Language :: Python :: 3.13",
+  "Programming Language :: Python :: 3.14",
+  "Topic :: Software Development",
+  "Topic :: Scientific/Engineering",
+  "Typing :: Typed",
+  "Operating System :: Microsoft :: Windows",
+  "Operating System :: POSIX",
+  "Operating System :: Unix",
+  "Operating System :: MacOS",
+]
 requires-python = ">=3.11"
+dependencies = [
+  "apache-airflow-client >=3.0.2,<3.1",
+  "fastapi",
+  "jinja2",
+  "pydantic",
+  "pyruff",
+  "requests",
+  "tomli-w",
+  "typer >=0.26.0,<1",
+  # Eozilla dependencies
+  "appligator >=0.5.0.dev0",
+  "gavicore >=0.5.0.dev0",
+  "procodile >=0.5.0.dev0",
+  "wraptile >=0.5.0.dev0",
+]
+
+[project.urls]
+Documentation = "https://eo-tools.github.io/eozilla-airflow"
+Repository = "https://github.com/eo-tools/eozilla-airflow"
+Changelog = "https://github.com/eo-tools/eozilla-airflow/blob/main/CHANGES.md"
+Issues = "https://github.com/eo-tools/eozilla-airflow/issues"
+
+[project.entry-points."eozilla.wraptile.services"]
+airflow = "eozilla_airflow.service:service"
+
+[project.entry-points."eozilla.appligator.generators"]
+airflow-dag = "eozilla_airflow.generators:dag_generator"
+airflow-image = "eozilla_airflow.generators:image_generator"
+
+[build-system]
+requires = ["hatchling"]
+build-backend = "hatchling.build"
+
+[tool.hatch.build.targets.sdist]
+include = [
+  "src/eozilla_airflow/**/*",
+  "pyproject.toml",
+  "README.md",
+  "LICENSE",
+]
+
+[tool.hatch.build.targets.wheel]
+packages = ["src/eozilla_airflow"]
 
 [tool.pixi.workspace]
 channels = ["conda-forge"]
@@ -44,9 +121,8 @@ tomlkit = "*"  # to sync versions
 zensical = ">=0.1.6,<0.2"
 
 [tool.pixi.pypi-dependencies]
-# Actual workspaces of this project.
-appligator-airflow = { path = "./appligator-airflow", editable = true }
-wraptile-airflow = { path = "./wraptile-airflow", editable = true }
+# This project.
+eozilla-airflow = { path = ".", editable = true }
 # Eozilla 0.5 development packages live in the adjacent checkout.
 appligator = { path = "../eozilla/appligator", editable = true }
 gavicore = { path = "../eozilla/gavicore", editable = true }
@@ -63,14 +139,13 @@ profile = "black"
 line_length = 88
 known_first_party = [
     "appligator",
-    "appligator_airflow",
     "cuiman",
     "eozilla",
+    "eozilla_airflow",
     "gavicore",
     "procodile",
     "procodile_example",
     "wraptile",
-    "wraptile_airflow",
 ]
 
 [tool.black]
@@ -81,8 +156,9 @@ addopts = "--import-mode=importlib"
 
 [tool.ruff]
 include = [
-    "appligator-airflow/**/*.py",
-    "wraptile-airflow/**/*.py",
+    "src/**/*.py",
+    "tests/**/*.py",
+    "demo/**/*.py",
 ]
 
 [tool.ruff.lint]
@@ -112,108 +188,36 @@ check_untyped_defs = true
 disable_error_code = ["import-untyped"]
 plugins = ["pydantic.mypy"]
 exclude = [
-    "appligator-airflow/tests",
-    "wraptile-airflow/tests",
+    "^tests/",
+    "^demo/",
 ]
 
 ########################## Tasks ###############################
 
-# pixi run tests
-
 [tool.pixi.tasks]
-test-appligator = "pytest appligator-airflow/tests"
-test-wraptile = "pytest wraptile-airflow/tests"
+tests = "pytest tests"
+cov-tests = "pytest --cov eozilla_airflow --cov-report= tests"
 cov-report-html = "coverage html -d .cov-report && coverage report"
 cov-report-xml = "coverage xml -o coverage.xml && coverage report"
-cov-appligator = "pytest --cov appligator-airflow/src/appligator_airflow --cov-report= --cov-append appligator-airflow/tests"
-cov-wraptile = "pytest --cov wraptile-airflow/src/wraptile_airflow --cov-report= --cov-append wraptile-airflow/tests"
 format = "ruff format ."
-check-appligator = "ruff check appligator-airflow/src"
-check-wraptile = "ruff check wraptile-airflow/src"
-typecheck = "mypy ."
+check-ruff = "ruff check src"
+typecheck = "mypy src"
 jl = "jupyter-lab"
 doc-build = "zensical build --strict"
 doc-serve = "zensical serve"
-
-
-[tool.pixi.tasks.tests]
-depends-on = [
-    "test-appligator",
-    "test-wraptile",
-]
-
-
-# pixi run coverage / coverage-ci
-
-[tool.pixi.tasks.coverage]
-depends-on = ["cov-modules", "cov-report-html"]
-
-[tool.pixi.tasks.coverage-ci]
-depends-on = ["cov-modules", "cov-report-xml"]
-
-[tool.pixi.tasks.cov-modules]
-depends-on = [
-    "cov-appligator",
-    "cov-wraptile",
-]
-
-# pixi run checks
-
-[tool.pixi.tasks.checks]
-depends-on = [
-    "check-appligator",
-    "check-wraptile",
-    "typecheck"
-]
-
-# pixi run build
-
-[tool.pixi.tasks.build]
-depends-on = [
-  "build-appligator",
-  "build-wraptile",
-]
-
-[tool.pixi.tasks.build-appligator]
-cwd = "appligator-airflow"
-cmd = "hatch build --clean"
-
-[tool.pixi.tasks.build-wraptile]
-cwd = "wraptile-airflow"
-cmd = "hatch build --clean"
-
-# pixi run deploy-check
-
-[tool.pixi.tasks.deploy-check]
-depends-on = [
-  "deploy-check-appligator",
-  "deploy-check-wraptile",
-]
-
-[tool.pixi.tasks.deploy-check-appligator]
-cwd = "appligator-airflow"
-cmd = "python -m twine check dist/*"
-
-[tool.pixi.tasks.deploy-check-wraptile]
-cwd = "wraptile-airflow"
-cmd = "python -m twine check dist/*"
-
-# pixi run deploy
+build = "hatch build --clean"
+deploy-check = "python -m twine check dist/*"
 # Note: this task requires PyPI credentials to be either provided
 # env var pair or as .pypirc/
 #   TWINE_USERNAME=__twine__
 #   TWINE_PASSWORD=pypi-f34h6dadf2.....
+deploy = "python -m twine upload dist/*"
 
-[tool.pixi.tasks.deploy]
-depends-on = [
-  "deploy-appligator",
-  "deploy-wraptile",
-]
+[tool.pixi.tasks.coverage]
+depends-on = ["cov-tests", "cov-report-html"]
 
-[tool.pixi.tasks.deploy-appligator]
-cwd = "appligator-airflow"
-cmd = "python -m twine upload dist/*"
+[tool.pixi.tasks.coverage-ci]
+depends-on = ["cov-tests", "cov-report-xml"]
 
-[tool.pixi.tasks.deploy-wraptile]
-cwd = "wraptile-airflow"
-cmd = "python -m twine upload dist/*"
+[tool.pixi.tasks.checks]
+depends-on = ["check-ruff", "typecheck"]
